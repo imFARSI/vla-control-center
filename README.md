@@ -15,7 +15,7 @@
 *(Real-time processing of dashcam telemetry. The VLA reasoning engine is actively cross-checked against local YOLO bounding box physics.)*
 
 <div align="center">
-  <video src="https://github.com/imFARSI/SafeVLA-Deterministic-Cross-Validation/raw/master/vla_demo.mp4" autoplay loop muted playsinline width="800"></video>
+  <video src="https://github.com/imFARSI/SafeVLA-Autonomous-Driving/raw/master/vla_demo.mp4" autoplay loop muted playsinline width="800"></video>
 </div>
 
 *(Note: If GitHub blocks the autoplay, you can click play on the video player above).*
@@ -71,8 +71,8 @@ A granular breakdown of the AI's driving logic, compiling total detected halluci
 
 1. **Clone the Repository:**
    ```bash
-   git clone https://github.com/imFARSI/SafeVLA-Deterministic-Cross-Validation.git
-   cd SafeVLA-Deterministic-Cross-Validation
+   git clone https://github.com/imFARSI/SafeVLA-Autonomous-Driving.git
+   cd SafeVLA-Autonomous-Driving
    ```
 
 2. **Install Dependencies:**
