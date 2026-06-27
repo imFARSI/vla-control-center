@@ -1,0 +1,11 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Temporary Video Files (Keep the demo video, ignore the working temp files)
+temp_dashcam.mp4
+test_*.mp4
+
+# Environment variables
+.env
