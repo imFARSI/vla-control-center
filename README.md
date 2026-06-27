@@ -14,9 +14,11 @@
 
 *(Real-time processing of dashcam telemetry. The VLA reasoning engine is actively cross-checked against local YOLO bounding box physics.)*
 
-https://github.com/imFARSI/vla-control-center/raw/master/vla_demo.mp4
+<div align="center">
+  <video src="https://github.com/imFARSI/SafeVLA-Deterministic-Cross-Validation/raw/master/vla_demo.mp4" autoplay loop muted playsinline width="800"></video>
+</div>
 
-*(Note: If the video does not autoplay, please download or view [vla_demo.mp4](vla_demo.mp4) directly in the repository).*
+*(Note: If GitHub blocks the autoplay, you can click play on the video player above).*
 
 ## 🧠 Abstract & Research Motive
 Recent advancements in Vision-Language Models (VLMs) have catalyzed the development of Vision-Language-Action (VLA) architectures for autonomous robotics (e.g., Google RT-2). However, deploying purely end-to-end (E2E) VLAs introduces unacceptable safety risks:
@@ -69,8 +71,8 @@ A granular breakdown of the AI's driving logic, compiling total detected halluci
 
 1. **Clone the Repository:**
    ```bash
-   git clone https://github.com/imFARSI/vla-control-center.git
-   cd vla-control-center
+   git clone https://github.com/imFARSI/SafeVLA-Deterministic-Cross-Validation.git
+   cd SafeVLA-Deterministic-Cross-Validation
    ```
 
 2. **Install Dependencies:**
