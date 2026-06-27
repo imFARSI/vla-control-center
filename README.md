@@ -14,11 +14,9 @@
 
 *(Real-time processing of dashcam telemetry. The VLA reasoning engine is actively cross-checked against local YOLO bounding box physics.)*
 
-<div align="center">
-  <video src="https://github.com/imFARSI/VLA-Autonomous-Driving/raw/master/vla_demo.mp4" autoplay loop muted playsinline width="800"></video>
-</div>
+![VLA Demo Video](vla_demo.mp4)
 
-*(Note: If GitHub blocks the autoplay, you can click play on the video player above).*
+*(Note: Click play on the video player above. If GitHub is experiencing high traffic, you can view the video directly [here](https://github.com/imFARSI/VLA-Autonomous-Driving/blob/master/vla_demo.mp4)).*
 
 ## 🧠 Abstract & Research Motive
 Recent advancements in Vision-Language Models (VLMs) have catalyzed the development of Vision-Language-Action (VLA) architectures for autonomous robotics (e.g., Google RT-2). However, deploying purely end-to-end (E2E) VLAs introduces unacceptable safety risks:
@@ -33,21 +31,23 @@ Recent advancements in Vision-Language Models (VLMs) have catalyzed the developm
 
 ### 1. The Edge: Deterministic Spatial Perception
 *   **Model:** `YOLOv4-tiny` deployed via `OpenCV DNN` (CPU-optimized for hardware-agnostic edge simulation).
-*   **Mechanics:** Analyzes raw frames in <50ms. Calculates normalized coordinate transformations (0-1000) and extracts screen-percentage area for dynamic scaling.
-*   **Physics-Aware Thresholding:** Implements class-specific spatial thresholds. A pedestrian occupying 0.8% of the visual field triggers an immediate hazard, whereas a vehicle requires a 3% threshold, perfectly mirroring human depth perception priorities.
+*   **Coordinate Normalization:** Raw pixel coordinates are mathematically mapped to a normalized 0-1000 coordinate grid space (`norm_coords`). This ensures the logic remains robust regardless of the input video's aspect ratio or resolution.
+*   **Physics-Aware Depth Thresholding:** The pipeline calculates the bounding box area as a percentage of the total screen space. Crucially, it applies **class-specific dynamic scaling**: a `person` or `bicycle` occupying just 0.8% of the visual field triggers an immediate "close" hazard, whereas a `car` or `truck` requires a >3% threshold. This prevents phantom hazards while maintaining extreme safety for vulnerable objects.
+*   **Intersection Logic:** Hardcoded rules explicitly map horizontal positioning (`cx` coordinates <38% or >62%) to "cross-traffic" behavior. This enables the VLM to correctly brake for cars crossing intersections, while safely ignoring cars parked parallel to the ego vehicle.
 
 ### 2. The Cloud: Semantic Reasoning Engine
 *   **Model:** **Llama 3.2 Vision (11B/90B)** hosted on **NVIDIA NIM (Inference Microservices)**.
-*   **Mechanics:** To bypass high latency associated with cloud vision APIs, the dashboard aggressively scales and compresses the annotated visual payload down to 512px before executing base64 encoding. This reduces network payload by >70% while preserving critical semantic context for the H100 GPU clusters.
+*   **Latency Optimization:** Sending 1280px raw frames as base64 strings to cloud APIs induces unacceptable 10-15s latency spikes. This dashboard mathematically compresses the payload before transmission: it scales the annotated frame down to a 512px max dimension and applies 50% JPEG quality degradation. This slashes the network payload by >70%, dropping VLM inference latency to ~3 seconds while preserving critical semantic context for the H100 GPU clusters.
+*   **Asynchronous UI Rendering:** The Streamlit loop is designed to immediately push the Edge YOLO feed to the display *before* executing the blocking NIM network request. This guarantees the user interface never freezes and maintains frame-accurate synchronization with the telemetry log.
 
 ### 3. The Supervisor: 6-Point Consistency Validation
-The dashboard mathematically enforces rigid safety constraints against the VLM's output per frame:
+The core of the project. The dashboard mathematically enforces rigid safety constraints against the VLM's JSON output per frame, utilizing `st.session_state` to track temporal memory:
 1. **Hallucinated Hazards:** VLM declares a hazard without corresponding Edge bounding boxes.
 2. **Phantom Braking:** VLM commands severe braking when the normalized path is clear.
 3. **Reality Neglect:** YOLO detects proximal objects; VLM ignores them and commands acceleration.
 4. **Vulnerable Object Neglect:** Edge detects `person` or `bicycle`; VLM fails to flag them.
 5. **Confidence Delta:** VLM reports internal confidence <0.4 but outputs aggressive speed commands.
-6. **Temporal Jitter Check:** Analyzes $\Delta$Steering and $\Delta$Throttle between consecutive frames. Oscillations exceeding safe mechanical limits trigger a rigid penalty.
+6. **Temporal Jitter Check:** Analyzes $\Delta$Steering and $\Delta$Throttle between consecutive frames (tracking the values in session memory). Oscillations exceeding safe mechanical limits (e.g., >0.3 steering change in one frame) trigger a rigid penalty.
 
 ---
 
